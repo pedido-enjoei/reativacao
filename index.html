@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Pagamento Pix</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+    --roxo:#61005D;
+    --roxo-escuro:#4a0047;
+    --borda:#e5e5e5;
+}
+
+*{
+    box-sizing:border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body{
+    margin:0;
+    background:#ffffff;
+    color:#333;
+}
+
+/* LOGO */
+.header{
+    display:flex;
+    justify-content:center;
+    padding:18px 0 10px;
+}
+
+.header img{
+    height:42px;
+}
+
+/* CONTAINER */
+.container{
+    max-width:420px;
+    margin:0 auto;
+    padding:16px;
+}
+
+/* TÍTULO */
+.title{
+    font-size:16px;
+    margin-bottom:12px;
+}
+
+/* VALOR */
+.row{
+    display:flex;
+    justify-content:space-between;
+    font-size:14px;
+    padding:6px 0;
+}
+
+.row strong{
+    color:var(--roxo);
+}
+
+/* TIMER */
+.timer{
+    font-size:13px;
+    color:var(--roxo);
+    margin:10px 0 16px;
+}
+
+/* PIX */
+.pix-box{
+    text-align:center;
+    border-top:1px solid var(--borda);
+    border-bottom:1px solid var(--borda);
+    padding:18px 0;
+}
+
+.pix-box img{
+    width:220px;
+    max-width:100%;
+    margin:12px 0;
+}
+
+/* BOTÃO */
+button{
+    width:100%;
+    padding:12px;
+    border-radius:6px;
+    border:none;
+    background:var(--roxo);
+    color:#fff;
+    font-size:14px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:var(--roxo-escuro);
+}
+
+button:disabled{
+    background:#ccc;
+    cursor:not-allowed;
+}
+
+/* INSTRUÇÕES */
+.instructions{
+    font-size:13px;
+    margin:16px 0;
+    padding-left:18px;
+}
+
+.instructions li{
+    margin-bottom:6px;
+}
+
+/* NOTIFICAÇÃO */
+.notice{
+    display:none;
+    margin-top:14px;
+    padding:12px;
+    border-radius:6px;
+    background:#f6eef5;
+    color:#61005D;
+    font-size:13px;
+    text-align:center;
+    border:1px solid #e1c8de;
+}
+
+/* EXPIRADO */
+.expired{
+    text-align:center;
+    color:#d32f2f;
+    font-weight:bold;
+    margin-top:14px;
+    display:none;
+}
+
+@media(max-width:480px){
+    .container{padding:12px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGO -->
+<div class="header">
+    <img src="logo.png" alt="Logo">
+</div>
+
+<div class="container">
+
+    <div class="title">Pagamento</div>
+
+    <div class="row">
+        <span>Pagamento Total</span>
+        <strong>R$ 50,00</strong>
+    </div>
+
+    <div class="timer">
+        Pagar em até <strong><span id="tempo">10:00</span></strong>
+    </div>
+
+    <div class="pix-box">
+        <div><strong>Pix</strong></div>
+
+        <img src="qrcode.png" alt="QR Code Pix">
+
+        <pre id="codigo" style="display:none;">SEU_CODIGO_PIX_AQUI</pre>
+
+        <button id="copiar">Copiar código Pix</button>
+
+        <!-- NOTIFICAÇÃO -->
+        <div id="notice" class="notice">
+            Após realizar o pagamento, encaminhe o comprovante no chat para confirmação.
+        </div>
+    </div>
+
+    <ul class="instructions">
+        <li>Acesse o aplicativo do seu banco.</li>
+        <li>Escolha pagar via Pix.</li>
+        <li>Escaneie o QR Code ou cole o código.</li>
+        <li>Após o pagamento, envie o comprovante no chat.</li>
+    </ul>
+
+    <div id="expirado" class="expired">
+        Tempo expirado. Gere um novo pagamento.
+    </div>
+
+</div>
+
+<script>
+/* CONTADOR 10 MINUTOS */
+let tempo = 600;
+const elTempo = document.getElementById("tempo");
+const btnCopiar = document.getElementById("copiar");
+const expirado = document.getElementById("expirado");
+const codigo = document.getElementById("codigo");
+const notice = document.getElementById("notice");
+
+const intervalo = setInterval(()=>{
+    const m = Math.floor(tempo/60);
+    const s = tempo % 60;
+
+    elTempo.textContent =
+        String(m).padStart(2,"0")+":"+
+        String(s).padStart(2,"0");
+
+    if(tempo <= 0){
+        clearInterval(intervalo);
+        btnCopiar.disabled = true;
+        expirado.style.display = "block";
+    }
+
+    tempo--;
+},1000);
+
+/* COPIAR PIX + MOSTRAR AVISO */
+btnCopiar.onclick = () => {
+    navigator.clipboard.writeText(codigo.textContent.trim());
+    btnCopiar.textContent = "Código copiado";
+    notice.style.display = "block";
+};
+</script>
+
+</body>
+</html>
